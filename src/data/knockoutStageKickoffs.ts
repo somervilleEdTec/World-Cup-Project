@@ -1,7 +1,7 @@
 /**
  * Official FIFA World Cup 2026 knockout kickoffs (UTC).
  * Source: https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/scores-fixtures
- * Verified 2026-06-05. football-data.org sync overrides in production when mapped.
+ * Verified 2026-07-04. football-data.org sync overrides in production when mapped.
  */
 export const KNOCKOUT_STAGE_KICKOFFS: Record<string, string> = {
   'r32-1': '2026-06-28T19:00:00.000Z',
@@ -20,18 +20,18 @@ export const KNOCKOUT_STAGE_KICKOFFS: Record<string, string> = {
   'r32-14': '2026-07-03T22:00:00.000Z',
   'r32-15': '2026-07-04T01:00:00.000Z',
   'r32-16': '2026-07-03T18:00:00.000Z',
-  'r16-1': '2026-07-04T17:00:00.000Z',
-  'r16-2': '2026-07-04T21:00:00.000Z',
+  'r16-1': '2026-07-04T21:00:00.000Z',
+  'r16-2': '2026-07-04T17:00:00.000Z',
   'r16-3': '2026-07-06T19:00:00.000Z',
   'r16-4': '2026-07-07T00:00:00.000Z',
   'r16-5': '2026-07-05T20:00:00.000Z',
   'r16-6': '2026-07-06T00:00:00.000Z',
   'r16-7': '2026-07-07T16:00:00.000Z',
   'r16-8': '2026-07-07T20:00:00.000Z',
-  'qf-1': '2026-07-10T19:00:00.000Z',
-  'qf-2': '2026-07-11T01:00:00.000Z',
-  'qf-3': '2026-07-11T19:00:00.000Z',
-  'qf-4': '2026-07-11T22:00:00.000Z',
+  'qf-1': '2026-07-09T20:00:00.000Z',
+  'qf-2': '2026-07-10T19:00:00.000Z',
+  'qf-3': '2026-07-11T21:00:00.000Z',
+  'qf-4': '2026-07-12T01:00:00.000Z',
   'sf-1': '2026-07-14T19:00:00.000Z',
   'sf-2': '2026-07-15T19:00:00.000Z',
   'third-place': '2026-07-18T21:00:00.000Z',

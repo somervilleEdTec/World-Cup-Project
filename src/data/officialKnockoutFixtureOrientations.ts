@@ -4,7 +4,7 @@ import type { ThirdPlaceSlot } from './thirdPlaceMappings';
  * Official FIFA World Cup 2026 knockout home/away slot designations.
  * First-listed team in the FIFA schedule = home; second = away.
  * Source: https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/scores-fixtures
- * Verified 2026-06-28.
+ * Verified 2026-07-04.
  *
  * Internal match ids map to FIFA match numbers as r32-N => 72+N (r32-1 = 73 … final = 104).
  */
@@ -105,12 +105,12 @@ export const OFFICIAL_KNOCKOUT_FIXTURE_ORIENTATIONS: Record<
     away: { kind: 'pos', group: 'G', position: 2 }
   },
   'r16-1': {
-    fifaMatchNumber: 89,
+    fifaMatchNumber: 90,
     home: { kind: 'winner', matchId: 'r32-2' },
     away: { kind: 'winner', matchId: 'r32-5' }
   },
   'r16-2': {
-    fifaMatchNumber: 90,
+    fifaMatchNumber: 89,
     home: { kind: 'winner', matchId: 'r32-1' },
     away: { kind: 'winner', matchId: 'r32-3' }
   },
