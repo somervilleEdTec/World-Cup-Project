@@ -51,8 +51,14 @@ describe('knockout fixture home/away orientations', () => {
 
   it('keeps later rounds on winner-of-first-feeder = home convention', () => {
     expect(OFFICIAL_KNOCKOUT_FIXTURE_ORIENTATIONS['r16-2']).toMatchObject({
+      fifaMatchNumber: 89,
       home: { kind: 'winner', matchId: 'r32-1' },
       away: { kind: 'winner', matchId: 'r32-3' }
+    });
+    expect(OFFICIAL_KNOCKOUT_FIXTURE_ORIENTATIONS['r16-1']).toMatchObject({
+      fifaMatchNumber: 90,
+      home: { kind: 'winner', matchId: 'r32-2' },
+      away: { kind: 'winner', matchId: 'r32-5' }
     });
     expect(OFFICIAL_KNOCKOUT_FIXTURE_ORIENTATIONS.final).toMatchObject({
       home: { kind: 'winner', matchId: 'sf-1' },
