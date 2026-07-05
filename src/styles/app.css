@@ -522,34 +522,33 @@ td {
 }
 
 .league-table-page {
-  display: table;
-  overflow-x: visible;
   table-layout: fixed;
   width: 100%;
+  border-collapse: collapse;
 }
 
-.league-table-page th:first-child,
-.league-table-page td:first-child {
-  width: 2ch;
+.league-table-page col.league-col-pos {
+  width: 6%;
 }
 
-.league-table-page th:nth-child(3),
-.league-table-page td:nth-child(3) {
-  width: 2.75ch;
+.league-table-page col.league-col-player {
+  width: 40%;
 }
 
-.league-table-page th:nth-child(n + 4),
-.league-table-page td:nth-child(n + 4) {
-  width: 2ch;
-  padding-left: 0.1rem;
-  padding-right: 0.1rem;
+.league-table-page col.league-col-stat {
+  width: 9%;
 }
 
 .league-table-page .league-col-player {
   text-align: left;
   white-space: normal;
-  width: auto;
-  min-width: 0;
+  word-break: break-word;
+}
+
+.league-table-page .league-col-stat {
+  white-space: nowrap;
+  padding-left: 0.15rem;
+  padding-right: 0.15rem;
 }
 
 .league-table-prizes {
@@ -594,31 +593,32 @@ td {
 @media (max-width: 639px) {
   .league-table-page th,
   .league-table-page td {
-    padding: 0.35rem 0.12rem;
-    font-size: 0.78rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    font-size: 0.76rem;
   }
 
-  .league-table-page th:first-child,
-  .league-table-page td:first-child {
-    width: 1.75ch;
+  .league-table-page col.league-col-pos {
+    width: 5%;
   }
 
-  .league-table-page th:nth-child(3),
-  .league-table-page td:nth-child(3) {
-    width: 2.5ch;
+  .league-table-page col.league-col-player {
+    width: 43%;
   }
 
-  .league-table-page th:nth-child(n + 4),
-  .league-table-page td:nth-child(n + 4) {
-    width: 1.75ch;
-    padding-left: 0.05rem;
-    padding-right: 0.05rem;
-    font-size: 0.72rem;
+  .league-table-page col.league-col-stat {
+    width: 8.5%;
+  }
+
+  .league-table-page .league-col-stat {
+    padding-left: 0.08rem;
+    padding-right: 0.08rem;
+    font-size: 0.7rem;
   }
 
   .league-table-page .league-col-player {
-    font-size: 0.76rem;
-    line-height: 1.15;
+    font-size: 0.74rem;
+    line-height: 1.2;
   }
 }
 

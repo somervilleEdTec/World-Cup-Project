@@ -111,18 +111,33 @@ export function LeagueTablePage() {
       </p>
 
       <table className="league-table-page">
+        <colgroup>
+          <col className="league-col-pos" />
+          <col className="league-col-player" />
+          <col className="league-col-stat" span={6} />
+        </colgroup>
         <thead>
           <tr>
             <th>Pos</th>
             <th className="league-col-player">Player</th>
-            <th className="league-total" title="Points (total)">
+            <th className="league-col-stat league-total" title="Points (total)">
               Pts
             </th>
-            <th title="Correct Results — number of matches with correct outcome">CR</th>
-            <th title="Exact Scores — number of matches with exact scoreline">ES</th>
-            <th title="Group Positions — exact group finishing positions">GP</th>
-            <th title="Bonus Points — extra points from late-round multipliers">BP</th>
-            <th title="Tournament Points — points from tournament outcome picks">TP</th>
+            <th className="league-col-stat" title="Correct Results — number of matches with correct outcome">
+              CR
+            </th>
+            <th className="league-col-stat" title="Exact Scores — number of matches with exact scoreline">
+              ES
+            </th>
+            <th className="league-col-stat" title="Group Positions — exact group finishing positions">
+              GP
+            </th>
+            <th className="league-col-stat" title="Bonus Points — extra points from late-round multipliers">
+              BP
+            </th>
+            <th className="league-col-stat" title="Tournament Points — points from tournament outcome picks">
+              TP
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -139,12 +154,12 @@ export function LeagueTablePage() {
             >
               <td>{entry.rank}</td>
               <td className="league-col-player">{entry.name}</td>
-              <td className="league-total">{entry.points}</td>
-              <td>{entry.correctResults}</td>
-              <td>{entry.exactScores}</td>
-              <td>{entry.groupPositionPoints}</td>
-              <td>{entry.multiplierBonusPoints}</td>
-              <td>{entry.bonusPoints}</td>
+              <td className="league-col-stat league-total">{entry.points}</td>
+              <td className="league-col-stat">{entry.correctResults}</td>
+              <td className="league-col-stat">{entry.exactScores}</td>
+              <td className="league-col-stat">{entry.groupPositionPoints}</td>
+              <td className="league-col-stat">{entry.multiplierBonusPoints}</td>
+              <td className="league-col-stat">{entry.bonusPoints}</td>
             </tr>
           ))}
         </tbody>
