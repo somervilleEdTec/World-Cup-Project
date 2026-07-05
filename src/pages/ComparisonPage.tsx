@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { teams } from '../data/tournament';
 import { TeamLabel } from '../components/TeamLabel';
-import { CrowdStatsPanel } from '../components/stats/CrowdStatsPanel';
 import { OverallPicksPanel } from '../components/stats/OverallPicksPanel';
 import {
   fetchComparisonFixtures,
   fetchMatchComparison,
   fetchNextMatchComparison,
   fetchOverallPicks,
-  fetchStatistics,
   userFacingError
 } from '../services/apiClient';
 import { formatFixtureScore } from '../components/FixtureScoreSummary';
@@ -20,9 +18,9 @@ import {
   formatFixtureStageLabel
 } from '../lib/fixtureLabels';
 import { classifyPickAccuracy } from '../lib/matchScoring';
-import { MatchComparisonView, OverallPicksResponse, Stage, StatisticsResponse } from '../types';
+import { MatchComparisonView, OverallPicksResponse, Stage } from '../types';
 
-type StatsTab = 'fixture' | 'crowd' | 'overall';
+type StatsTab = 'fixture' | 'overall';
 
 function formatPick(entry: MatchComparisonView['entries'][number], stage: string): string {
   if (entry.hidden) {
@@ -68,7 +66,6 @@ function pickCellClass(
 export function ComparisonPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<MatchComparisonView | null>(null);
-  const [statsData, setStatsData] = useState<StatisticsResponse | null>(null);
   const [overallData, setOverallData] = useState<OverallPicksResponse | null>(null);
   const [fixtures, setFixtures] = useState<
     Array<{
@@ -81,42 +78,20 @@ export function ComparisonPage() {
     }>
   >([]);
   const [error, setError] = useState<string | null>(null);
-  const [statsError, setStatsError] = useState<string | null>(null);
   const [overallError, setOverallError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [statsLoading, setStatsLoading] = useState(true);
-  const [overallLoading, setOverallLoading] = useState(false);
-  const [statsShuffling, setStatsShuffling] = useState(false);
-
-  const loadCrowdStats = useCallback((shuffling = false) => {
-    if (shuffling) {
-      setStatsShuffling(true);
-    } else {
-      setStatsLoading(true);
-    }
-    fetchStatistics()
-      .then((response) => {
-        setStatsData(response);
-        setStatsError(null);
-      })
-      .catch((err) => setStatsError(userFacingError(err, 'Unable to load crowd stats')))
-      .finally(() => {
-        setStatsLoading(false);
-        setStatsShuffling(false);
-      });
-  }, []);
+  const [overallLoading, setOverallLoading] = useState(true);
 
   const selectedMatchId = searchParams.get('matchId') ?? '';
   const activeTab = (() => {
     const tab = searchParams.get('tab');
     if (tab === 'fixture') return 'fixture';
-    if (tab === 'overall') return 'overall';
-    return 'crowd';
+    return 'overall';
   })() as StatsTab;
 
   const setTab = (tab: StatsTab) => {
     const next = new URLSearchParams(searchParams);
-    if (tab === 'crowd') {
+    if (tab === 'overall') {
       next.delete('tab');
     } else {
       next.set('tab', tab);
@@ -149,10 +124,6 @@ export function ComparisonPage() {
   }, [selectedMatchId]);
 
   useEffect(() => {
-    loadCrowdStats();
-  }, [loadCrowdStats]);
-
-  useEffect(() => {
     if (activeTab !== 'overall') return;
     setOverallLoading(true);
     fetchOverallPicks()
@@ -173,7 +144,7 @@ export function ComparisonPage() {
       <section className="card">
         <h2>Stats</h2>
         <p className="warning">{error}</p>
-        <p>Log in to view predictions and crowd stats.</p>
+        <p>Log in to view predictions and stats.</p>
       </section>
     );
   }
@@ -200,14 +171,14 @@ export function ComparisonPage() {
     <section className="stack">
       <article className="card">
         <h2>Stats</h2>
-        <p className="kicker">Compare picks by fixture, explore crowd predictions, or view tournament podium picks</p>
+        <p className="kicker">View tournament podium picks or compare player predictions by fixture</p>
         <div className="picks-phase-tabs stats-page-tabs">
           <button
             type="button"
-            className={activeTab === 'crowd' ? 'active-tab' : undefined}
-            onClick={() => setTab('crowd')}
+            className={activeTab === 'overall' ? 'active-tab' : undefined}
+            onClick={() => setTab('overall')}
           >
-            Crowd Predictions
+            Overall
           </button>
           <button
             type="button"
@@ -216,33 +187,8 @@ export function ComparisonPage() {
           >
             By Fixture
           </button>
-          <button
-            type="button"
-            className={activeTab === 'overall' ? 'active-tab' : undefined}
-            onClick={() => setTab('overall')}
-          >
-            Overall
-          </button>
         </div>
       </article>
-
-      {activeTab === 'crowd' && (
-        <>
-          {statsLoading && <section className="card">Loading crowd stats…</section>}
-          {statsError && (
-            <section className="card">
-              <p className="warning">{statsError}</p>
-            </section>
-          )}
-          {statsData && !statsLoading && (
-            <CrowdStatsPanel
-              data={statsData}
-              shuffling={statsShuffling}
-              onShuffle={() => loadCrowdStats(true)}
-            />
-          )}
-        </>
-      )}
 
       {activeTab === 'overall' && (
         <>
