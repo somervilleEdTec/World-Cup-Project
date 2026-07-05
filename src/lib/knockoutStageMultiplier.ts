@@ -49,6 +49,24 @@ export function scaledMatchPointsForStage(
   return { resultPoints, exactBonusPoints, total: resultPoints + exactBonusPoints };
 }
 
+/** Extra points earned from late-round multipliers (1.5×, 2×, 3×) beyond the 1× base. */
+export function multiplierExtraPointsForStage(
+  stage: Stage,
+  options: { correctResult: boolean; exactScore: boolean }
+): number {
+  const mult = knockoutStagePointsMultiplier(stage);
+  if (mult === 1) return 0;
+
+  let extra = 0;
+  if (options.correctResult) {
+    extra += Math.round(BASE_RESULT_POINTS * mult) - BASE_RESULT_POINTS;
+  }
+  if (options.exactScore) {
+    extra += Math.round(BASE_EXACT_BONUS_POINTS * mult) - BASE_EXACT_BONUS_POINTS;
+  }
+  return extra;
+}
+
 /** Max match points available for a stage (result + exact bonus). */
 export function maxMatchPointsForStage(stage: Stage): number {
   const mult = knockoutStagePointsMultiplier(stage);

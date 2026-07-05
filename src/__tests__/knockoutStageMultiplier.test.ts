@@ -4,6 +4,7 @@ import {
   knockoutStageHeading,
   knockoutStagePointsMultiplier,
   maxMatchPointsForStage,
+  multiplierExtraPointsForStage,
   scaledMatchPointsForStage
 } from '../lib/knockoutStageMultiplier';
 
@@ -59,6 +60,29 @@ describe('scaled match points', () => {
     expect(
       scaledMatchPointsForStage('FINAL', { correctResult: true, exactScore: true }).total
     ).toBe(18);
+  });
+});
+
+describe('multiplierExtraPointsForStage', () => {
+  it('returns 0 for 1× stages', () => {
+    expect(
+      multiplierExtraPointsForStage('GROUP', { correctResult: true, exactScore: true })
+    ).toBe(0);
+    expect(
+      multiplierExtraPointsForStage('R32', { correctResult: true, exactScore: false })
+    ).toBe(0);
+  });
+
+  it('returns extra points only beyond the 1× base', () => {
+    expect(
+      multiplierExtraPointsForStage('QF', { correctResult: true, exactScore: true })
+    ).toBe(3);
+    expect(
+      multiplierExtraPointsForStage('SF', { correctResult: true, exactScore: false })
+    ).toBe(2);
+    expect(
+      multiplierExtraPointsForStage('FINAL', { correctResult: true, exactScore: true })
+    ).toBe(12);
   });
 });
 

@@ -61,6 +61,12 @@ const LEGEND_ROWS = [
     shows: 'Number of teams you placed in the exact correct group finishing position'
   },
   {
+    acronym: 'BP',
+    meaning: 'Bonus Points',
+    shows:
+      'Extra points earned from late-round multipliers (QF 1.5×, SF/3rd 2×, Final 3×) — not the base match points'
+  },
+  {
     acronym: 'TP',
     meaning: 'Tournament Points',
     shows:
@@ -115,6 +121,7 @@ export function LeagueTablePage() {
             <th title="Correct Results — number of matches with correct outcome">CR</th>
             <th title="Exact Scores — number of matches with exact scoreline">ES</th>
             <th title="Group Positions — exact group finishing positions">GP</th>
+            <th title="Bonus Points — extra points from late-round multipliers">BP</th>
             <th title="Tournament Points — points from tournament outcome picks">TP</th>
           </tr>
         </thead>
@@ -136,6 +143,7 @@ export function LeagueTablePage() {
               <td>{entry.correctResults}</td>
               <td>{entry.exactScores}</td>
               <td>{entry.groupPositionPoints}</td>
+              <td>{entry.multiplierBonusPoints}</td>
               <td>{entry.bonusPoints}</td>
             </tr>
           ))}
@@ -177,8 +185,8 @@ export function LeagueTablePage() {
           </tbody>
         </table>
         <p className="league-table-legend-note">
-          CR and ES show how many matches you got right, not the points earned. TP shows points
-          earned.
+          CR and ES show how many matches you got right, not the points earned. BP and TP show
+          points earned.
         </p>
         {showScoringInfo && (
           <div id={scoringPanelId}>

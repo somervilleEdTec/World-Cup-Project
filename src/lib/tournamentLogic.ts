@@ -3,7 +3,7 @@ import { getDownstreamKnockoutMatchIds } from './bracketEngine';
 import { computeGroupPositions } from './groupStandings';
 import { actualStandingsOptions } from './fairPlay';
 import { getMatches } from './matchResolver';
-import { scaledMatchPointsForStage } from './knockoutStageMultiplier';
+import { multiplierExtraPointsForStage, scaledMatchPointsForStage } from './knockoutStageMultiplier';
 import { evaluateMatchScoring } from './matchScoring';
 import { picksFromActuals } from './pickUtils';
 import { isKnockout, predictionLockReached } from './pickLocks';
@@ -98,6 +98,7 @@ export function computeScore(
   exactScorePoints: number;
   groupPositionPoints: number;
   bonusPoints: number;
+  multiplierBonusPoints: number;
   exactScores: number;
   correctResults: number;
   exactGroupPositions: number;
@@ -106,6 +107,7 @@ export function computeScore(
   let points = 0;
   let correctResultPoints = 0;
   let exactScorePoints = 0;
+  let multiplierBonusPoints = 0;
   let exactScores = 0;
   let correctResults = 0;
 
@@ -119,6 +121,7 @@ export function computeScore(
     const match = matchesById[actual.matchId];
     const { correctResult, exactScore } = evaluateMatchScoring(pick, actual, stage, match);
     const scaled = scaledMatchPointsForStage(stage, { correctResult, exactScore });
+    multiplierBonusPoints += multiplierExtraPointsForStage(stage, { correctResult, exactScore });
 
     if (scaled.resultPoints > 0) {
       correctResultPoints += scaled.resultPoints;
@@ -188,6 +191,7 @@ export function computeScore(
     exactScorePoints,
     groupPositionPoints,
     bonusPoints,
+    multiplierBonusPoints,
     exactScores,
     correctResults,
     exactGroupPositions,

@@ -148,6 +148,7 @@ describe('tournament logic', () => {
     const summary = computeScore(picks, actuals, undefined, undefined);
     expect(summary.correctResultPoints).toBe(2);
     expect(summary.exactScorePoints).toBe(4);
+    expect(summary.multiplierBonusPoints).toBe(0);
     expect(summary.groupPositionPoints).toBe(0);
     expect(summary.points).toBe(6);
   });

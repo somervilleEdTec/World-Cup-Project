@@ -79,6 +79,8 @@ export interface LeaderboardEntry {
   exactScores: number;
   groupPositionPoints: number;
   bonusPoints: number;
+  /** Extra match points from QF/SF/Final multipliers (beyond 1× base). */
+  multiplierBonusPoints: number;
   coinFlip?: {
     outcome: 'heads' | 'tails';
     priority: number;

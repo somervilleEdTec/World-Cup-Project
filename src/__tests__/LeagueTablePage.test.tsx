@@ -13,7 +13,8 @@ const firstEntry: LeaderboardEntry = {
   correctResults: 5,
   exactScores: 2,
   groupPositionPoints: 3,
-  bonusPoints: 11
+  bonusPoints: 11,
+  multiplierBonusPoints: 7
 };
 
 const secondEntry: LeaderboardEntry = {
@@ -26,7 +27,8 @@ const secondEntry: LeaderboardEntry = {
   correctResults: 4,
   exactScores: 1,
   groupPositionPoints: 2,
-  bonusPoints: 6
+  bonusPoints: 6,
+  multiplierBonusPoints: 3
 };
 
 vi.mock('../services/apiClient', () => ({
@@ -65,6 +67,7 @@ describe('LeagueTablePage', () => {
     expect(screen.getByRole('columnheader', { name: 'CR' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'ES' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'GP' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'BP' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'TP' })).toBeTruthy();
 
     const row = screen.getByText('Alice').closest('tr');
@@ -72,6 +75,7 @@ describe('LeagueTablePage', () => {
     expect(row?.textContent).toContain('5');
     expect(row?.textContent).toContain('2');
     expect(row?.textContent).toContain('3');
+    expect(row?.textContent).toContain('7');
     expect(row?.textContent).toContain('11');
     expect(row?.textContent).not.toContain('10');
     expect(row?.textContent).not.toContain('8');
@@ -102,7 +106,7 @@ describe('LeagueTablePage', () => {
     expect(
       screen.getByText(/CR and ES show how many matches you got right, not the points earned/)
     ).toBeTruthy();
-    expect(screen.getByText('Correct Results')).toBeTruthy();
+    expect(screen.getByText('Bonus Points')).toBeTruthy();
     expect(screen.getByText('Tournament Points')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'How points are calculated' }));

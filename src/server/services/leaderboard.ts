@@ -102,6 +102,7 @@ export async function computeLeaderboard() {
         exactScorePoints: summary.exactScorePoints,
         groupPositionPoints: summary.groupPositionPoints,
         bonusPoints: summary.bonusPoints,
+        multiplierBonusPoints: summary.multiplierBonusPoints,
         tieBreak: {
           exactScores: summary.exactScores,
           correctResults: summary.correctResults,
@@ -136,6 +137,7 @@ export async function computeLeaderboard() {
     exactScores: entry.tieBreak.exactScores,
     groupPositionPoints: entry.groupPositionPoints,
     bonusPoints: entry.bonusPoints,
+    multiplierBonusPoints: entry.multiplierBonusPoints,
     coinFlip: finalComplete
       ? {
           outcome: virtualCoinFlipOutcome(entry.userId),
