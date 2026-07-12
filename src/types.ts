@@ -362,3 +362,138 @@ export interface MatchComparisonView {
   };
   entries: ComparisonEntryView[];
 }
+
+export interface ReviewFact {
+  id: string;
+  icon: string;
+  title: string;
+  text: string;
+  highlightPlayer?: string;
+  highlightValue?: string;
+}
+
+export interface PointsTimelinePlayer {
+  userId: string;
+  name: string;
+  pointsByPhase: Record<string, number>;
+  totalPoints: number;
+}
+
+export interface PointsTimelineEntry {
+  phase: string;
+  label: string;
+  players: Array<{ userId: string; name: string; cumulativePoints: number }>;
+}
+
+export interface PlayerPerformanceCard {
+  userId: string;
+  name: string;
+  rank: number;
+  points: number;
+  correctResultPct: number;
+  exactScorePct: number;
+  exactScores: number;
+  correctResults: number;
+  groupPositionPoints: number;
+  bonusPoints: number;
+  multiplierBonusPoints: number;
+  completedMatches: number;
+  bestSingleMatchPoints: number;
+  hidden?: boolean;
+  isCurrentUser?: boolean;
+}
+
+export interface GroupPerformanceCard {
+  groupId: string;
+  modalPct: number;
+  distinctWinners: number;
+  predictedLeaderCorrect: number;
+  predictedLeaderTotal: number;
+  avgCorrectResultPct: number;
+}
+
+export interface ReviewResponse {
+  meta: {
+    groupPhaseLocked: boolean;
+    revealNames: boolean;
+    message: string;
+    completedMatchCount: number;
+  };
+  pointsTimeline: PointsTimelineEntry[];
+  playerCards: PlayerPerformanceCard[];
+  groupCards: GroupPerformanceCard[];
+  facts: ReviewFact[];
+}
+
+export type RoadClinchStatus =
+  | 'clinched-1st'
+  | 'can-win-1st'
+  | 'can-finish-2nd'
+  | 'out-of-top-2'
+  | 'projected-1st'
+  | 'projected-2nd'
+  | 'projected-other';
+
+export interface RoadPathFixture {
+  matchId: string;
+  stage: Stage;
+  group?: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  kickoff: string;
+  pickLabel: string;
+  pointsEarned?: number;
+  pointsPotential: number;
+  accuracy?: 'exact' | 'result' | 'miss';
+  completed: boolean;
+}
+
+export interface RoadPathNode {
+  waveIndex: number;
+  kickoff: string;
+  label: string;
+  fixtures: RoadPathFixture[];
+  cumulativePoints: number;
+  projectedRank: number;
+  pointsDelta: number;
+  podiumBonus?: number;
+  rivalWatch?: { name: string; gap: number; rank: number };
+}
+
+export interface RoadPlayerSummary {
+  userId: string;
+  name: string;
+  currentRank: number;
+  currentPoints: number;
+  projectedRank: number;
+  projectedPoints: number;
+  status: RoadClinchStatus;
+  statusLabel: string;
+  isCurrentUser?: boolean;
+}
+
+export interface RoadToFinalDetail {
+  userId: string;
+  name: string;
+  currentRank: number;
+  currentPoints: number;
+  projectedRank: number;
+  projectedPoints: number;
+  status: RoadClinchStatus;
+  statusLabel: string;
+  bonusProjection?: {
+    potential: number;
+    committed?: TournamentBonusPick;
+  };
+  nodes: RoadPathNode[];
+}
+
+export interface RoadToFinalResponse {
+  meta: {
+    groupPhaseLocked: boolean;
+    tournamentComplete: boolean;
+    message: string;
+  };
+  players: RoadPlayerSummary[];
+  road: RoadToFinalDetail | null;
+}

@@ -1,6 +1,8 @@
 import {
   LeaderboardResponse,
   OverallPicksResponse,
+  ReviewResponse,
+  RoadToFinalResponse,
   StatisticsResponse,
   TournamentBonusPick,
   Pick
@@ -185,6 +187,15 @@ export async function fetchStatistics() {
 
 export async function fetchOverallPicks() {
   return request<OverallPicksResponse>('/api/statistics/overall');
+}
+
+export async function fetchReviewStats() {
+  return request<ReviewResponse>('/api/statistics/review');
+}
+
+export async function fetchRoadToFinal(userId?: string) {
+  const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+  return request<RoadToFinalResponse>(`/api/statistics/road-to-final${query}`);
 }
 
 export async function runSync() {

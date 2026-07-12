@@ -3,11 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 import { teams } from '../data/tournament';
 import { TeamLabel } from '../components/TeamLabel';
 import { OverallPicksPanel } from '../components/stats/OverallPicksPanel';
+import { ReviewPanel } from '../components/stats/ReviewPanel';
+import { RoadToFinalPanel } from '../components/stats/RoadToFinalPanel';
 import {
   fetchComparisonFixtures,
   fetchMatchComparison,
   fetchNextMatchComparison,
   fetchOverallPicks,
+  fetchReviewStats,
+  fetchRoadToFinal,
   userFacingError
 } from '../services/apiClient';
 import { formatFixtureScore } from '../components/FixtureScoreSummary';
@@ -18,9 +22,15 @@ import {
   formatFixtureStageLabel
 } from '../lib/fixtureLabels';
 import { classifyPickAccuracy } from '../lib/matchScoring';
-import { MatchComparisonView, OverallPicksResponse, Stage } from '../types';
+import {
+  MatchComparisonView,
+  OverallPicksResponse,
+  ReviewResponse,
+  RoadToFinalResponse,
+  Stage
+} from '../types';
 
-type StatsTab = 'fixture' | 'overall';
+type StatsTab = 'overall' | 'fixture' | 'review' | 'road';
 
 function formatPick(entry: MatchComparisonView['entries'][number], stage: string): string {
   if (entry.hidden) {
@@ -67,6 +77,8 @@ export function ComparisonPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<MatchComparisonView | null>(null);
   const [overallData, setOverallData] = useState<OverallPicksResponse | null>(null);
+  const [reviewData, setReviewData] = useState<ReviewResponse | null>(null);
+  const [roadData, setRoadData] = useState<RoadToFinalResponse | null>(null);
   const [fixtures, setFixtures] = useState<
     Array<{
       id: string;
@@ -79,13 +91,19 @@ export function ComparisonPage() {
   >([]);
   const [error, setError] = useState<string | null>(null);
   const [overallError, setOverallError] = useState<string | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [roadError, setRoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [overallLoading, setOverallLoading] = useState(true);
+  const [reviewLoading, setReviewLoading] = useState(true);
+  const [roadLoading, setRoadLoading] = useState(true);
 
   const selectedMatchId = searchParams.get('matchId') ?? '';
   const activeTab = (() => {
     const tab = searchParams.get('tab');
     if (tab === 'fixture') return 'fixture';
+    if (tab === 'review') return 'review';
+    if (tab === 'road') return 'road';
     return 'overall';
   })() as StatsTab;
 
@@ -135,6 +153,30 @@ export function ComparisonPage() {
       .finally(() => setOverallLoading(false));
   }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab !== 'review') return;
+    setReviewLoading(true);
+    fetchReviewStats()
+      .then((response) => {
+        setReviewData(response);
+        setReviewError(null);
+      })
+      .catch((err) => setReviewError(userFacingError(err, 'Unable to load review')))
+      .finally(() => setReviewLoading(false));
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'road') return;
+    setRoadLoading(true);
+    fetchRoadToFinal()
+      .then((response) => {
+        setRoadData(response);
+        setRoadError(null);
+      })
+      .catch((err) => setRoadError(userFacingError(err, 'Unable to load road to final')))
+      .finally(() => setRoadLoading(false));
+  }, [activeTab]);
+
   if (loading && activeTab === 'fixture') {
     return <section className="card">Loading stats…</section>;
   }
@@ -171,7 +213,9 @@ export function ComparisonPage() {
     <section className="stack">
       <article className="card">
         <h2>Stats</h2>
-        <p className="kicker">View tournament podium picks or compare player predictions by fixture</p>
+        <p className="kicker">
+          Tournament review, podium picks, fixture comparisons, and road to the final
+        </p>
         <div className="picks-phase-tabs stats-page-tabs">
           <button
             type="button"
@@ -187,6 +231,20 @@ export function ComparisonPage() {
           >
             By Fixture
           </button>
+          <button
+            type="button"
+            className={activeTab === 'review' ? 'active-tab' : undefined}
+            onClick={() => setTab('review')}
+          >
+            Review
+          </button>
+          <button
+            type="button"
+            className={activeTab === 'road' ? 'active-tab' : undefined}
+            onClick={() => setTab('road')}
+          >
+            Road to the Final
+          </button>
         </div>
       </article>
 
@@ -199,6 +257,30 @@ export function ComparisonPage() {
             </section>
           )}
           {overallData && !overallLoading && <OverallPicksPanel data={overallData} />}
+        </>
+      )}
+
+      {activeTab === 'review' && (
+        <>
+          {reviewLoading && <section className="card">Loading review…</section>}
+          {reviewError && (
+            <section className="card">
+              <p className="warning">{reviewError}</p>
+            </section>
+          )}
+          {reviewData && !reviewLoading && <ReviewPanel data={reviewData} />}
+        </>
+      )}
+
+      {activeTab === 'road' && (
+        <>
+          {roadLoading && <section className="card">Loading road to the final…</section>}
+          {roadError && (
+            <section className="card">
+              <p className="warning">{roadError}</p>
+            </section>
+          )}
+          {roadData && !roadLoading && <RoadToFinalPanel initialData={roadData} />}
         </>
       )}
 
