@@ -2,6 +2,7 @@ import { teams } from '../data/tournament';
 import { advancingTeamId, classifyPickAccuracy } from './matchScoring';
 import {
   advanceOutcomeFromTeam,
+  impliedExactScoreProbability,
   impliedOddsForMatch,
   ImpliedOutcome,
   ImpliedProbabilitySet,
@@ -52,13 +53,18 @@ function probabilityForOutcome(odds: ImpliedProbabilitySet, outcome: ImpliedOutc
 }
 
 const MIN_MATCHES_BEAT_BOOKIES = 5;
-const MIN_STREAK_LENGTH = 3;
+const MIN_RESULT_STREAK_LENGTH = 3;
+const MIN_EXACT_STREAK_LENGTH = 2;
 const TOP_STREAK_COUNT = 5;
 const MIN_PROB_FALLBACK = 0.04;
 
 function isCorrectResult(pick: Pick, actual: ActualResult, match: Match, stage: Stage): boolean {
   const accuracy = classifyPickAccuracy(pick, actual, { stage, match });
   return accuracy === 'exact' || accuracy === 'result';
+}
+
+function isExactScore(pick: Pick, actual: ActualResult, match: Match, stage: Stage): boolean {
+  return classifyPickAccuracy(pick, actual, { stage, match }) === 'exact';
 }
 
 export function buildBeatTheBookies(
@@ -127,17 +133,50 @@ interface InternalStreak {
   userId: string;
   name: string;
   length: number;
+  kind: 'result' | 'exact';
   matches: StreakMatchDetail[];
   combinedImpliedProb: number;
   hidden: boolean;
   isCurrentUser: boolean;
 }
 
-export function buildTopStreaks(
+function streakOddsForMatch(
+  match: Match,
+  actual: ActualResult,
+  mode: 'result' | 'exact'
+): { implied: number; decimal: number; scoreline?: string } | null {
+  const stage = match.stage;
+  if (mode === 'exact') {
+    const exact = impliedExactScoreProbability(
+      match.homeTeamId,
+      match.awayTeamId,
+      actual.homeScore,
+      actual.awayScore
+    );
+    return {
+      implied: exact.probability,
+      decimal: exact.decimal,
+      scoreline: `${actual.homeScore}-${actual.awayScore}`
+    };
+  }
+
+  const resolved = actualOutcome(actual, match, stage);
+  if (!resolved) return null;
+  const odds = impliedOddsForMatch(match.homeTeamId, match.awayTeamId, stage);
+  const implied = probabilityForOutcome(odds, resolved);
+  return {
+    implied,
+    decimal: odds.decimals[resolved] ?? 1 / MIN_PROB_FALLBACK
+  };
+}
+
+function buildTopStreaksForMode(
   userPicks: UserPicks[],
   results: Record<string, ActualResult>,
   matches: Match[],
-  options: { revealNames: boolean; currentUserId?: string }
+  options: { revealNames: boolean; currentUserId?: string },
+  mode: 'result' | 'exact',
+  minLength: number
 ): StreakHighlight[] {
   const completed = matches
     .filter((m) => results[m.id])
@@ -152,17 +191,22 @@ export function buildTopStreaks(
     let best: InternalStreak | null = null;
 
     const flush = () => {
-      if (currentMatches.length >= MIN_STREAK_LENGTH) {
+      if (currentMatches.length >= minLength) {
         const candidate: InternalStreak = {
           userId: user.userId,
           name: hidden ? 'Hidden' : user.displayName,
           length: currentMatches.length,
+          kind: mode,
           matches: [...currentMatches],
           combinedImpliedProb: currentProb,
           hidden,
           isCurrentUser: user.userId === options.currentUserId
         };
-        if (!best || candidate.length > best.length || (candidate.length === best.length && candidate.combinedImpliedProb < best.combinedImpliedProb)) {
+        if (
+          !best ||
+          candidate.length > best.length ||
+          (candidate.length === best.length && candidate.combinedImpliedProb < best.combinedImpliedProb)
+        ) {
           best = candidate;
         }
       }
@@ -179,29 +223,26 @@ export function buildTopStreaks(
       }
 
       const stage = match.stage;
-      const chosen = pickOutcome(pick, match, stage);
-      const resolved = actualOutcome(actual, match, stage);
-      if (!chosen || !resolved) {
+      const hit = mode === 'exact' ? isExactScore(pick, actual, match, stage) : isCorrectResult(pick, actual, match, stage);
+      if (!hit) {
         flush();
         continue;
       }
 
-      const correct = isCorrectResult(pick, actual, match, stage);
-      if (!correct) {
+      const odds = streakOddsForMatch(match, actual, mode);
+      if (!odds) {
         flush();
         continue;
       }
 
-      const odds = impliedOddsForMatch(match.homeTeamId, match.awayTeamId, stage);
-      const implied = probabilityForOutcome(odds, resolved);
-      const decimal = odds.decimals[resolved] ?? 1 / MIN_PROB_FALLBACK;
       currentMatches.push({
         matchId: match.id,
         label: matchLabel(match),
-        outcomeOdds: Math.round(decimal * 100) / 100,
-        impliedPct: Math.round(implied * 1000) / 10
+        outcomeOdds: Math.round(odds.decimal * 100) / 100,
+        impliedPct: Math.round(odds.implied * 1000) / 10,
+        scoreline: odds.scoreline
       });
-      currentProb *= implied;
+      currentProb *= odds.implied;
     }
 
     flush();
@@ -215,6 +256,7 @@ export function buildTopStreaks(
       userId: streak.userId,
       name: streak.name,
       length: streak.length,
+      kind: streak.kind,
       matches: streak.matches,
       combinedImpliedPct: Math.round(streak.combinedImpliedProb * 1000) / 10,
       oneInN: Math.max(1, Math.round(1 / streak.combinedImpliedProb)),
@@ -223,9 +265,42 @@ export function buildTopStreaks(
     }));
 }
 
+export function buildTopStreaks(
+  userPicks: UserPicks[],
+  results: Record<string, ActualResult>,
+  matches: Match[],
+  options: { revealNames: boolean; currentUserId?: string }
+): StreakHighlight[] {
+  return buildTopStreaksForMode(
+    userPicks,
+    results,
+    matches,
+    options,
+    'result',
+    MIN_RESULT_STREAK_LENGTH
+  );
+}
+
+export function buildTopExactScoreStreaks(
+  userPicks: UserPicks[],
+  results: Record<string, ActualResult>,
+  matches: Match[],
+  options: { revealNames: boolean; currentUserId?: string }
+): StreakHighlight[] {
+  return buildTopStreaksForMode(
+    userPicks,
+    results,
+    matches,
+    options,
+    'exact',
+    MIN_EXACT_STREAK_LENGTH
+  );
+}
+
 export function buildBettingFacts(
   beatTheBookies: BeatTheBookiesRow[],
-  streaks: StreakHighlight[]
+  streaks: StreakHighlight[],
+  exactScoreStreaks: StreakHighlight[] = []
 ): ReviewFact[] {
   const facts: ReviewFact[] = [];
 
@@ -250,6 +325,18 @@ export function buildBettingFacts(
       text: `${topStreak.name} nailed ${topStreak.length} results in a row — roughly 1 in ${topStreak.oneInN} by the odds.`,
       highlightPlayer: topStreak.name,
       highlightValue: String(topStreak.length)
+    });
+  }
+
+  const topExact = exactScoreStreaks[0];
+  if (topExact && topExact.length >= MIN_EXACT_STREAK_LENGTH) {
+    facts.push({
+      id: 'exact-score-streak',
+      icon: '🎯',
+      title: 'Exact score streak',
+      text: `${topExact.name} called ${topExact.length} exact scorelines in a row — roughly 1 in ${topExact.oneInN} by the odds.`,
+      highlightPlayer: topExact.name,
+      highlightValue: String(topExact.length)
     });
   }
 

@@ -3,6 +3,7 @@ import { getMatches } from '../lib/matchResolver';
 import {
   buildBeatTheBookies,
   buildBettingFacts,
+  buildTopExactScoreStreaks,
   buildTopStreaks
 } from '../lib/bettingInsights';
 import { UserPicks } from '../lib/predictionStats';
@@ -47,12 +48,23 @@ describe('bettingInsights', () => {
     expect(rows[0].underdogHits).toBeGreaterThanOrEqual(0);
   });
 
-  it('buildTopStreaks finds Alice streak of exact results', () => {
+  it('buildTopStreaks finds Alice streak of correct results', () => {
     const streaks = buildTopStreaks(userPicks, results, matches, { revealNames: true });
     expect(streaks.length).toBeGreaterThan(0);
     expect(streaks[0].name).toBe('Alice');
+    expect(streaks[0].kind).toBe('result');
     expect(streaks[0].length).toBeGreaterThanOrEqual(3);
     expect(streaks[0].oneInN).toBeGreaterThan(1);
+  });
+
+  it('buildTopExactScoreStreaks finds Alice exact runs of 2+', () => {
+    const streaks = buildTopExactScoreStreaks(userPicks, results, matches, { revealNames: true });
+    expect(streaks.length).toBeGreaterThan(0);
+    expect(streaks[0].name).toBe('Alice');
+    expect(streaks[0].kind).toBe('exact');
+    expect(streaks[0].length).toBeGreaterThanOrEqual(2);
+    expect(streaks[0].matches[0].scoreline).toBeTruthy();
+    expect(streaks.every((s) => s.length >= 2)).toBe(true);
   });
 
   it('buildBettingFacts returns betting highlights', () => {
@@ -74,13 +86,26 @@ describe('bettingInsights', () => {
           userId: 'u1',
           name: 'Alice',
           length: 5,
+          kind: 'result' as const,
           matches: [],
           combinedImpliedPct: 5,
           oneInN: 20
+        }
+      ],
+      [
+        {
+          userId: 'u1',
+          name: 'Alice',
+          length: 2,
+          kind: 'exact' as const,
+          matches: [],
+          combinedImpliedPct: 1,
+          oneInN: 100
         }
       ]
     );
     expect(facts.some((f) => f.id === 'beat-the-bookies')).toBe(true);
     expect(facts.some((f) => f.id === 'hot-streak')).toBe(true);
+    expect(facts.some((f) => f.id === 'exact-score-streak')).toBe(true);
   });
 });

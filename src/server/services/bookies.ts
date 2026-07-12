@@ -2,6 +2,7 @@ import { getMatches } from '../../lib/matchResolver';
 import {
   buildBeatTheBookies,
   buildBettingFacts,
+  buildTopExactScoreStreaks,
   buildTopStreaks
 } from '../../lib/bettingInsights';
 import { shouldLockGroup } from '../../lib/tournamentLogic';
@@ -36,7 +37,11 @@ export async function computeBookiesStats(nowIso = new Date().toISOString(), cur
     revealNames,
     currentUserId
   });
-  const facts = buildBettingFacts(beatTheBookies, streaks);
+  const exactScoreStreaks = buildTopExactScoreStreaks(userPicks, results, matches, {
+    revealNames,
+    currentUserId
+  });
+  const facts = buildBettingFacts(beatTheBookies, streaks, exactScoreStreaks);
 
   const completedMatchCount = Object.keys(results).length;
   const message = groupPhaseLocked
@@ -53,6 +58,7 @@ export async function computeBookiesStats(nowIso = new Date().toISOString(), cur
     },
     beatTheBookies,
     streaks,
+    exactScoreStreaks,
     facts
   };
 }

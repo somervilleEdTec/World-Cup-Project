@@ -97,3 +97,47 @@ export function advanceOutcomeFromTeam(
   if (advancingTeamId === awayTeamId) return 'AWAY_ADV';
   return null;
 }
+
+function poissonPMF(goals: number, lambda: number): number {
+  if (goals < 0) return 0;
+  let factorial = 1;
+  for (let i = 2; i <= goals; i += 1) factorial *= i;
+  return (Math.exp(-lambda) * lambda ** goals) / factorial;
+}
+
+function goalRates(homeTeamId: string, awayTeamId: string): { lambdaHome: number; lambdaAway: number } {
+  const home = teamStrength(homeTeamId);
+  const away = teamStrength(awayTeamId);
+  const totalGoals = 2.55;
+  const share = home + away;
+  return {
+    lambdaHome: totalGoals * (home / share) * 1.08,
+    lambdaAway: totalGoals * (away / share) * 0.92
+  };
+}
+
+/** Poisson scoreline probability from FIFA-rank goal rates (free exact-score odds proxy). */
+export function impliedExactScoreProbability(
+  homeTeamId: string,
+  awayTeamId: string,
+  homeScore: number,
+  awayScore: number
+): { probability: number; decimal: number } {
+  const cappedHome = Math.min(Math.max(homeScore, 0), 8);
+  const cappedAway = Math.min(Math.max(awayScore, 0), 8);
+  const { lambdaHome, lambdaAway } = goalRates(homeTeamId, awayTeamId);
+  const maxGoals = 8;
+  let normalizer = 0;
+  for (let home = 0; home <= maxGoals; home += 1) {
+    for (let away = 0; away <= maxGoals; away += 1) {
+      normalizer += poissonPMF(home, lambdaHome) * poissonPMF(away, lambdaAway);
+    }
+  }
+  const raw =
+    poissonPMF(cappedHome, lambdaHome) * poissonPMF(cappedAway, lambdaAway);
+  const probability = raw / Math.max(normalizer, 1e-9);
+  return {
+    probability: Math.max(probability, MIN_PROB),
+    decimal: 1 / Math.max(probability, MIN_PROB)
+  };
+}

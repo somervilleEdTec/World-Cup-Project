@@ -36,6 +36,8 @@ describe('computeBookiesStats', () => {
     expect(bookies.meta.oddsSource).toBe('fifa-implied');
     expect(Array.isArray(bookies.beatTheBookies)).toBe(true);
     expect(Array.isArray(bookies.streaks)).toBe(true);
+    expect(Array.isArray(bookies.exactScoreStreaks)).toBe(true);
+    expect(bookies.exactScoreStreaks.every((s) => s.length >= 2 || s.length === 0)).toBe(true);
     expect(Array.isArray(bookies.facts)).toBe(true);
   });
 });

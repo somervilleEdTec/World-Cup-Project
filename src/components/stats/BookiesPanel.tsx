@@ -18,7 +18,19 @@ export function BookiesPanel({ data }: BookiesPanelProps) {
         </p>
       </article>
       <BeatTheBookiesTable rows={data.beatTheBookies} oddsSource={data.meta.oddsSource} />
-      <HotStreaksPanel streaks={data.streaks} />
+      <HotStreaksPanel
+        streaks={data.streaks}
+        title="Hot streaks"
+        kicker="Longest correct-result runs and how unlikely they were by the odds"
+        emptyMessage="No streaks of 3+ correct results yet."
+      />
+      <HotStreaksPanel
+        streaks={data.exactScoreStreaks}
+        title="Exact score streaks"
+        kicker="Exact scorelines called in a row with implied scoreline odds"
+        emptyMessage="No exact-score streaks of 2+ yet."
+        lengthLabel="exact in a row"
+      />
       {data.facts.length > 0 && (
         <ReviewFactsGrid facts={data.facts} heading="Highlights" kicker="Best edges and streaks" />
       )}

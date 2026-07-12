@@ -390,12 +390,14 @@ export interface StreakMatchDetail {
   label: string;
   outcomeOdds: number;
   impliedPct: number;
+  scoreline?: string;
 }
 
 export interface StreakHighlight {
   userId: string;
   name: string;
   length: number;
+  kind: 'result' | 'exact';
   matches: StreakMatchDetail[];
   combinedImpliedPct: number;
   oneInN: number;
@@ -467,5 +469,6 @@ export interface BookiesResponse {
   };
   beatTheBookies: BeatTheBookiesRow[];
   streaks: StreakHighlight[];
+  exactScoreStreaks: StreakHighlight[];
   facts: ReviewFact[];
 }

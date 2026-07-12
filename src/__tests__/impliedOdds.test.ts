@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { impliedAdvance, impliedOneXTwo, oneXTwoFromScores } from '../lib/impliedOdds';
+import { impliedAdvance, impliedExactScoreProbability, impliedOneXTwo, oneXTwoFromScores } from '../lib/impliedOdds';
 
 describe('impliedOdds', () => {
   it('ranks stronger team as favorite in 1X2', () => {
@@ -27,5 +27,12 @@ describe('impliedOdds', () => {
     const odds = impliedAdvance('france', 'paraguay');
     expect(odds.favorite).toBe('HOME_ADV');
     expect(odds.probabilities.HOME_ADV! + odds.probabilities.AWAY_ADV!).toBeCloseTo(1, 5);
+  });
+
+  it('assigns lower probability to less likely exact scorelines', () => {
+    const likely = impliedExactScoreProbability('argentina', 'new-zealand', 2, 0);
+    const unlikely = impliedExactScoreProbability('argentina', 'new-zealand', 4, 4);
+    expect(likely.probability).toBeGreaterThan(unlikely.probability);
+    expect(likely.decimal).toBeLessThan(unlikely.decimal);
   });
 });
