@@ -3,6 +3,7 @@ import { getMatches } from '../lib/matchResolver';
 import {
   buildGroupPerformanceCards,
   buildPlayerPerformanceCards,
+  buildPointsRaceSnapshots,
   computeReviewFacts
 } from '../lib/tournamentReview';
 import { computeGroupConsensus } from '../lib/predictionStats';
@@ -26,6 +27,14 @@ describe('tournamentReview', () => {
       'g-a-1': { matchId: 'g-a-1', homeScore: 1, awayScore: 1 }
     })
   ];
+
+  it('buildPointsRaceSnapshots marks G1 active when MD1 results exist', () => {
+    const snapshots = buildPointsRaceSnapshots(userPicks, results, matches, { revealNames: true });
+    const g1 = snapshots.find((s) => s.key === 'group-r1');
+    expect(g1?.active).toBe(true);
+    expect(g1?.players[0].points).toBeGreaterThan(0);
+    expect(snapshots.find((s) => s.key === 'group-r2')?.active).toBe(false);
+  });
 
   it('buildPlayerPerformanceCards ranks players', () => {
     const cards = buildPlayerPerformanceCards(userPicks, results, matches, {

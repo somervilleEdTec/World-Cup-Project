@@ -15,8 +15,117 @@ import {
   GroupPerformanceCard,
   Match,
   PlayerPerformanceCard,
-  ReviewFact
+  PointsRaceSnapshot,
+  ReviewFact,
+  Stage
 } from '../types';
+
+const KNOCKOUT_PHASE_STAGES: Record<string, Stage[]> = {
+  'knockout-r32': ['GROUP', 'R32'],
+  'knockout-r16': ['GROUP', 'R32', 'R16'],
+  'knockout-qf': ['GROUP', 'R32', 'R16', 'QF']
+};
+
+const POINTS_RACE_PHASES: Array<{ key: string; label: string; matchInCumulative: (match: Match) => boolean }> = [
+  {
+    key: 'group-r1',
+    label: 'G1',
+    matchInCumulative: (m) => m.stage === 'GROUP' && groupMatchday(m.id) <= 1
+  },
+  {
+    key: 'group-r2',
+    label: 'G2',
+    matchInCumulative: (m) => m.stage === 'GROUP' && groupMatchday(m.id) <= 2
+  },
+  {
+    key: 'group-r3',
+    label: 'G3',
+    matchInCumulative: (m) => m.stage === 'GROUP'
+  },
+  {
+    key: 'knockout-r32',
+    label: 'R32',
+    matchInCumulative: (m) => KNOCKOUT_PHASE_STAGES['knockout-r32'].includes(m.stage)
+  },
+  {
+    key: 'knockout-r16',
+    label: 'R16',
+    matchInCumulative: (m) => KNOCKOUT_PHASE_STAGES['knockout-r16'].includes(m.stage)
+  },
+  {
+    key: 'knockout-qf',
+    label: 'QF',
+    matchInCumulative: (m) => KNOCKOUT_PHASE_STAGES['knockout-qf'].includes(m.stage)
+  }
+];
+
+function groupMatchday(matchId: string): number {
+  const matchNum = Number(matchId.split('-').pop());
+  if (matchNum <= 2) return 1;
+  if (matchNum <= 4) return 2;
+  return 3;
+}
+
+function groupFixtureNumber(matchId: string): number {
+  return Number(matchId.split('-').pop());
+}
+
+function phaseTriggerMatch(match: Match, phaseKey: string): boolean {
+  if (phaseKey === 'group-r1') {
+    return match.stage === 'GROUP' && groupFixtureNumber(match.id) <= 2;
+  }
+  if (phaseKey === 'group-r2') {
+    return match.stage === 'GROUP' && groupFixtureNumber(match.id) >= 3 && groupFixtureNumber(match.id) <= 4;
+  }
+  if (phaseKey === 'group-r3') {
+    return match.stage === 'GROUP' && groupFixtureNumber(match.id) >= 5;
+  }
+  if (phaseKey === 'knockout-r32') return match.stage === 'R32';
+  if (phaseKey === 'knockout-r16') return match.stage === 'R16';
+  if (phaseKey === 'knockout-qf') return match.stage === 'QF';
+  return false;
+}
+
+export function buildPointsRaceSnapshots(
+  userPicks: UserPicks[],
+  results: Record<string, ActualResult>,
+  matches: Match[],
+  options: { revealNames: boolean; currentUserId?: string }
+): PointsRaceSnapshot[] {
+  const matchesById = Object.fromEntries(matches.map((m) => [m.id, m]));
+
+  return POINTS_RACE_PHASES.map((phase) => {
+    const truncatedResults: Record<string, ActualResult> = {};
+    for (const [matchId, actual] of Object.entries(results)) {
+      const match = matchesById[matchId];
+      if (match && phase.matchInCumulative(match)) {
+        truncatedResults[matchId] = actual;
+      }
+    }
+
+    const active = matches.some((match) => phaseTriggerMatch(match, phase.key) && results[match.id]);
+    const finalPlacings = deriveFinalPlacings(picksFromActuals(truncatedResults), truncatedResults);
+
+    const players = userPicks
+      .map((user) => {
+        const hidden = !options.revealNames && user.userId !== options.currentUserId;
+        return {
+          userId: user.userId,
+          name: hidden ? '?' : user.displayName,
+          points: computeScore(user.picks, truncatedResults, user.bonus, finalPlacings).points,
+          hidden
+        };
+      })
+      .sort((a, b) => b.points - a.points);
+
+    return {
+      key: phase.key,
+      label: phase.label,
+      players,
+      active
+    };
+  });
+}
 
 export function buildPlayerPerformanceCards(
   userPicks: UserPicks[],

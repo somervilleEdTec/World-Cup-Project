@@ -3,6 +3,7 @@ import { computeGroupConsensus, computeMatchConsensus } from '../../lib/predicti
 import {
   buildGroupPerformanceCards,
   buildPlayerPerformanceCards,
+  buildPointsRaceSnapshots,
   computeReviewFacts
 } from '../../lib/tournamentReview';
 import { canViewOthersPicks, isUpcomingFixture } from '../../lib/comparisonVisibility';
@@ -46,6 +47,10 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
   });
   const groupCards = buildGroupPerformanceCards(groupConsensus, userPicks, results, matches);
   const facts = computeReviewFacts(userPicks, results, matches, groupConsensus);
+  const pointsRace = buildPointsRaceSnapshots(userPicks, results, matches, {
+    revealNames,
+    currentUserId
+  });
 
   const completedMatchCount = Object.keys(results).length;
   const message = groupPhaseLocked
@@ -59,6 +64,7 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
       message,
       completedMatchCount
     },
+    pointsRace,
     playerCards,
     groupCards,
     facts

@@ -1,6 +1,7 @@
 import { ReviewResponse } from '../../types';
 import { GroupPerformanceGrid } from './GroupPerformanceGrid';
 import { PlayerPerformanceGrid } from './PlayerPerformanceGrid';
+import { PointsRaceStrip } from './PointsRaceStrip';
 import { ReviewFactsGrid } from './ReviewFactsGrid';
 
 interface ReviewPanelProps {
@@ -10,13 +11,7 @@ interface ReviewPanelProps {
 export function ReviewPanel({ data }: ReviewPanelProps) {
   return (
     <section className="stack review-panel">
-      <article className="card">
-        <p className="kicker">{data.meta.message}</p>
-        <p>
-          {data.meta.completedMatchCount} completed fixture
-          {data.meta.completedMatchCount === 1 ? '' : 's'}
-        </p>
-      </article>
+      <PointsRaceStrip snapshots={data.pointsRace} />
       <PlayerPerformanceGrid cards={data.playerCards} />
       <GroupPerformanceGrid cards={data.groupCards} />
       <ReviewFactsGrid facts={data.facts} />

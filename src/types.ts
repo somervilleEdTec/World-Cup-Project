@@ -430,6 +430,20 @@ export interface GroupPerformanceCard {
   avgCorrectResultPct: number;
 }
 
+export interface PointsRacePlayer {
+  userId: string;
+  name: string;
+  points: number;
+  hidden?: boolean;
+}
+
+export interface PointsRaceSnapshot {
+  key: string;
+  label: string;
+  players: PointsRacePlayer[];
+  active: boolean;
+}
+
 export interface ReviewResponse {
   meta: {
     groupPhaseLocked: boolean;
@@ -437,6 +451,7 @@ export interface ReviewResponse {
     message: string;
     completedMatchCount: number;
   };
+  pointsRace: PointsRaceSnapshot[];
   playerCards: PlayerPerformanceCard[];
   groupCards: GroupPerformanceCard[];
   facts: ReviewFact[];
