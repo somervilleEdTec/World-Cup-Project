@@ -37,6 +37,5 @@ describe('computeReviewStats', () => {
     expect(review.playerCards.length).toBe(2);
     expect(review.groupCards.length).toBe(12);
     expect(Array.isArray(review.facts)).toBe(true);
-    expect(Array.isArray(review.pointsTimeline)).toBe(true);
   });
 });

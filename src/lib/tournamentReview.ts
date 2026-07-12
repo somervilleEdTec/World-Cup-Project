@@ -15,62 +15,8 @@ import {
   GroupPerformanceCard,
   Match,
   PlayerPerformanceCard,
-  PointsTimelineEntry,
-  ReviewFact,
-  Stage
+  ReviewFact
 } from '../types';
-
-const PHASE_ORDER: Array<{ key: string; label: string; stages: Stage[] }> = [
-  { key: 'GROUP', label: 'Group stage', stages: ['GROUP'] },
-  { key: 'R32', label: 'Round of 32', stages: ['R32'] },
-  { key: 'R16', label: 'Round of 16', stages: ['R16'] },
-  { key: 'QF', label: 'Quarter-finals', stages: ['QF'] },
-  { key: 'SF', label: 'Semi-finals', stages: ['SF'] },
-  { key: 'THIRD', label: 'Third place', stages: ['THIRD_PLACE'] },
-  { key: 'FINAL', label: 'Final', stages: ['FINAL'] }
-];
-
-function phaseForStage(stage: Stage): string {
-  return PHASE_ORDER.find((p) => p.stages.includes(stage))?.key ?? stage;
-}
-
-void phaseForStage;
-
-export function buildPointsTimeline(
-  userPicks: UserPicks[],
-  results: Record<string, ActualResult>,
-  matches: Match[]
-): PointsTimelineEntry[] {
-  const finalPlacings = deriveFinalPlacings(picksFromActuals(results), results);
-  const matchesById = Object.fromEntries(matches.map((m) => [m.id, m]));
-  const entries: PointsTimelineEntry[] = [];
-
-  for (let phaseIndex = 0; phaseIndex < PHASE_ORDER.length; phaseIndex += 1) {
-    const phasesSoFar = PHASE_ORDER.slice(0, phaseIndex + 1).flatMap((p) => p.stages);
-    const truncatedResults: Record<string, ActualResult> = {};
-    for (const [matchId, actual] of Object.entries(results)) {
-      const stage = matchesById[matchId]?.stage;
-      if (stage && phasesSoFar.includes(stage)) {
-        truncatedResults[matchId] = actual;
-      }
-    }
-    if (Object.keys(truncatedResults).length === 0) continue;
-
-    const phase = PHASE_ORDER[phaseIndex];
-    const players = userPicks
-      .map((user) => ({
-        userId: user.userId,
-        name: user.displayName,
-        cumulativePoints: computeScore(user.picks, truncatedResults, user.bonus, finalPlacings).points
-      }))
-      .sort((a, b) => b.cumulativePoints - a.cumulativePoints)
-      .slice(0, 5);
-
-    entries.push({ phase: phase.key, label: phase.label, players });
-  }
-
-  return entries;
-}
 
 export function buildPlayerPerformanceCards(
   userPicks: UserPicks[],

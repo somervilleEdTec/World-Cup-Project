@@ -3,7 +3,6 @@ import { computeGroupConsensus, computeMatchConsensus } from '../../lib/predicti
 import {
   buildGroupPerformanceCards,
   buildPlayerPerformanceCards,
-  buildPointsTimeline,
   computeReviewFacts
 } from '../../lib/tournamentReview';
 import { canViewOthersPicks, isUpcomingFixture } from '../../lib/comparisonVisibility';
@@ -41,7 +40,6 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
   const matchConsensus = computeMatchConsensus(matches, userPicks, viewableUpcomingMatchIds);
   const groupConsensus = computeGroupConsensus(userPicks, groupPhaseLocked);
 
-  const pointsTimeline = buildPointsTimeline(userPicks, results, matches);
   const playerCards = buildPlayerPerformanceCards(userPicks, results, matches, {
     revealNames,
     currentUserId
@@ -61,7 +59,6 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
       message,
       completedMatchCount
     },
-    pointsTimeline,
     playerCards,
     groupCards,
     facts

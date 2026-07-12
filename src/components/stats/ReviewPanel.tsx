@@ -1,7 +1,6 @@
 import { ReviewResponse } from '../../types';
 import { GroupPerformanceGrid } from './GroupPerformanceGrid';
 import { PlayerPerformanceGrid } from './PlayerPerformanceGrid';
-import { PointsRaceChart } from './PointsRaceChart';
 import { ReviewFactsGrid } from './ReviewFactsGrid';
 
 interface ReviewPanelProps {
@@ -18,7 +17,6 @@ export function ReviewPanel({ data }: ReviewPanelProps) {
           {data.meta.completedMatchCount === 1 ? '' : 's'}
         </p>
       </article>
-      <PointsRaceChart timeline={data.pointsTimeline} />
       <PlayerPerformanceGrid cards={data.playerCards} />
       <GroupPerformanceGrid cards={data.groupCards} />
       <ReviewFactsGrid facts={data.facts} />

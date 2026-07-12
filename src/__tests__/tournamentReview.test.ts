@@ -3,7 +3,6 @@ import { getMatches } from '../lib/matchResolver';
 import {
   buildGroupPerformanceCards,
   buildPlayerPerformanceCards,
-  buildPointsTimeline,
   computeReviewFacts
 } from '../lib/tournamentReview';
 import { computeGroupConsensus } from '../lib/predictionStats';
@@ -27,13 +26,6 @@ describe('tournamentReview', () => {
       'g-a-1': { matchId: 'g-a-1', homeScore: 1, awayScore: 1 }
     })
   ];
-
-  it('buildPointsTimeline returns group phase when results exist', () => {
-    const timeline = buildPointsTimeline(userPicks, results, matches);
-    expect(timeline.length).toBeGreaterThan(0);
-    expect(timeline[0].phase).toBe('GROUP');
-    expect(timeline[0].players[0].cumulativePoints).toBeGreaterThan(0);
-  });
 
   it('buildPlayerPerformanceCards ranks players', () => {
     const cards = buildPlayerPerformanceCards(userPicks, results, matches, {

@@ -372,19 +372,6 @@ export interface ReviewFact {
   highlightValue?: string;
 }
 
-export interface PointsTimelinePlayer {
-  userId: string;
-  name: string;
-  pointsByPhase: Record<string, number>;
-  totalPoints: number;
-}
-
-export interface PointsTimelineEntry {
-  phase: string;
-  label: string;
-  players: Array<{ userId: string; name: string; cumulativePoints: number }>;
-}
-
 export interface PlayerPerformanceCard {
   userId: string;
   name: string;
@@ -419,7 +406,6 @@ export interface ReviewResponse {
     message: string;
     completedMatchCount: number;
   };
-  pointsTimeline: PointsTimelineEntry[];
   playerCards: PlayerPerformanceCard[];
   groupCards: GroupPerformanceCard[];
   facts: ReviewFact[];
