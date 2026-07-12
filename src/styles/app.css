@@ -1888,10 +1888,22 @@ td {
 
 /* Review tab */
 .review-points-race .points-race-strip {
-  display: grid;
-  gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   margin-top: 0.65rem;
   width: 100%;
+}
+
+.points-race-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.points-race-col-empty {
+  min-height: 0;
 }
 
 .points-race-col {

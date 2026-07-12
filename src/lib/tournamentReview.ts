@@ -44,12 +44,12 @@ const POINTS_RACE_PHASES: Array<{ key: string; label: string; matchInCumulative:
   },
   {
     key: 'knockout-r32',
-    label: 'R32',
+    label: '32',
     matchInCumulative: (m) => KNOCKOUT_PHASE_STAGES['knockout-r32'].includes(m.stage)
   },
   {
     key: 'knockout-r16',
-    label: 'R16',
+    label: '16',
     matchInCumulative: (m) => KNOCKOUT_PHASE_STAGES['knockout-r16'].includes(m.stage)
   },
   {
