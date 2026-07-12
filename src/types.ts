@@ -372,6 +372,37 @@ export interface ReviewFact {
   highlightValue?: string;
 }
 
+export interface BeatTheBookiesRow {
+  userId: string;
+  name: string;
+  matches: number;
+  impliedBaselinePct: number;
+  actualHitPct: number;
+  edgePp: number;
+  underdogHits: number;
+  underdogPicks: number;
+  hidden?: boolean;
+  isCurrentUser?: boolean;
+}
+
+export interface StreakMatchDetail {
+  matchId: string;
+  label: string;
+  outcomeOdds: number;
+  impliedPct: number;
+}
+
+export interface StreakHighlight {
+  userId: string;
+  name: string;
+  length: number;
+  matches: StreakMatchDetail[];
+  combinedImpliedPct: number;
+  oneInN: number;
+  hidden?: boolean;
+  isCurrentUser?: boolean;
+}
+
 export interface PlayerPerformanceCard {
   userId: string;
   name: string;
@@ -405,7 +436,10 @@ export interface ReviewResponse {
     revealNames: boolean;
     message: string;
     completedMatchCount: number;
+    oddsSource: 'fifa-implied';
   };
+  beatTheBookies: BeatTheBookiesRow[];
+  streaks: StreakHighlight[];
   playerCards: PlayerPerformanceCard[];
   groupCards: GroupPerformanceCard[];
   facts: ReviewFact[];

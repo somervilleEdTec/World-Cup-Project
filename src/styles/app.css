@@ -1887,6 +1887,85 @@ td {
 }
 
 /* Review tab */
+.review-beat-bookies-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+
+.review-beat-bookies-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.review-beat-bookies-table th,
+.review-beat-bookies-table td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #e2ebf4;
+}
+
+.review-beat-bookies-table th {
+  color: #4a6278;
+  font-weight: 600;
+}
+
+.review-beat-bookies-you {
+  background: #eef6fc;
+}
+
+.review-edge-positive {
+  color: #1a7a3a;
+  font-weight: 700;
+}
+
+.review-edge-negative {
+  color: #a33;
+  font-weight: 700;
+}
+
+.review-odds-footnote {
+  margin: 0.65rem 0 0;
+  font-size: 0.75rem;
+  color: #6a8298;
+}
+
+.review-streaks-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.review-streak-item {
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  background: #f4f8fc;
+}
+
+.review-streak-you {
+  background: #eef6fc;
+  outline: 1px solid #7eb8e8;
+}
+
+.review-streak-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.review-streak-matches {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: #4a6278;
+}
+
 .review-player-grid {
   display: grid;
   gap: 0.75rem;
