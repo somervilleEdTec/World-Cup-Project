@@ -1,4 +1,5 @@
 import {
+  BookiesResponse,
   LeaderboardResponse,
   OverallPicksResponse,
   ReviewResponse,
@@ -190,6 +191,10 @@ export async function fetchOverallPicks() {
 
 export async function fetchReviewStats() {
   return request<ReviewResponse>('/api/statistics/review');
+}
+
+export async function fetchBookiesStats() {
+  return request<BookiesResponse>('/api/statistics/bookies');
 }
 
 export async function runSync() {

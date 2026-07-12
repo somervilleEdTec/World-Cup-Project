@@ -24,6 +24,7 @@ import {
 } from './services/predictions';
 import { computeLeaderboard, getResultsMap } from './services/leaderboard';
 import { computeStatistics } from './services/statistics';
+import { computeBookiesStats } from './services/bookies';
 import { computeReviewStats } from './services/review';
 import { computeOverallPicks } from './services/overallPicks';
 import { getFootballDataToken } from '../lib/runtimeConfig';
@@ -382,6 +383,26 @@ export function createApp(): Express {
       return res
         .status(500)
         .json({ error: error instanceof Error ? error.message : 'Unable to load review stats' });
+    }
+  });
+
+  app.get('/api/statistics/bookies', async (req: Request, res: Response) => {
+    try {
+      let currentUserId: string | undefined;
+      const token = authToken(req);
+      if (token) {
+        try {
+          const user = await requireUser(token);
+          currentUserId = user.id;
+        } catch {
+          currentUserId = undefined;
+        }
+      }
+      return res.json(await computeBookiesStats(new Date().toISOString(), currentUserId));
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ error: error instanceof Error ? error.message : 'Unable to load bookies stats' });
     }
   });
 

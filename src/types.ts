@@ -436,11 +436,21 @@ export interface ReviewResponse {
     revealNames: boolean;
     message: string;
     completedMatchCount: number;
+  };
+  playerCards: PlayerPerformanceCard[];
+  groupCards: GroupPerformanceCard[];
+  facts: ReviewFact[];
+}
+
+export interface BookiesResponse {
+  meta: {
+    groupPhaseLocked: boolean;
+    revealNames: boolean;
+    message: string;
+    completedMatchCount: number;
     oddsSource: 'fifa-implied';
   };
   beatTheBookies: BeatTheBookiesRow[];
   streaks: StreakHighlight[];
-  playerCards: PlayerPerformanceCard[];
-  groupCards: GroupPerformanceCard[];
   facts: ReviewFact[];
 }

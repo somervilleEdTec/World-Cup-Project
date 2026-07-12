@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { teams } from '../data/tournament';
 import { TeamLabel } from '../components/TeamLabel';
+import { BookiesPanel } from '../components/stats/BookiesPanel';
 import { OverallPicksPanel } from '../components/stats/OverallPicksPanel';
 import { ReviewPanel } from '../components/stats/ReviewPanel';
 import {
+  fetchBookiesStats,
   fetchComparisonFixtures,
   fetchMatchComparison,
   fetchNextMatchComparison,
@@ -21,13 +23,14 @@ import {
 } from '../lib/fixtureLabels';
 import { classifyPickAccuracy } from '../lib/matchScoring';
 import {
+  BookiesResponse,
   MatchComparisonView,
   OverallPicksResponse,
   ReviewResponse,
   Stage
 } from '../types';
 
-type StatsTab = 'overall' | 'fixture' | 'review';
+type StatsTab = 'overall' | 'fixture' | 'review' | 'bookies';
 
 function formatPick(entry: MatchComparisonView['entries'][number], stage: string): string {
   if (entry.hidden) {
@@ -75,6 +78,7 @@ export function ComparisonPage() {
   const [data, setData] = useState<MatchComparisonView | null>(null);
   const [overallData, setOverallData] = useState<OverallPicksResponse | null>(null);
   const [reviewData, setReviewData] = useState<ReviewResponse | null>(null);
+  const [bookiesData, setBookiesData] = useState<BookiesResponse | null>(null);
   const [fixtures, setFixtures] = useState<
     Array<{
       id: string;
@@ -88,15 +92,18 @@ export function ComparisonPage() {
   const [error, setError] = useState<string | null>(null);
   const [overallError, setOverallError] = useState<string | null>(null);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [bookiesError, setBookiesError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [overallLoading, setOverallLoading] = useState(true);
   const [reviewLoading, setReviewLoading] = useState(true);
+  const [bookiesLoading, setBookiesLoading] = useState(true);
 
   const selectedMatchId = searchParams.get('matchId') ?? '';
   const activeTab = (() => {
     const tab = searchParams.get('tab');
     if (tab === 'fixture') return 'fixture';
     if (tab === 'review') return 'review';
+    if (tab === 'bookies') return 'bookies';
     return 'overall';
   })() as StatsTab;
 
@@ -158,6 +165,18 @@ export function ComparisonPage() {
       .finally(() => setReviewLoading(false));
   }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab !== 'bookies') return;
+    setBookiesLoading(true);
+    fetchBookiesStats()
+      .then((response) => {
+        setBookiesData(response);
+        setBookiesError(null);
+      })
+      .catch((err) => setBookiesError(userFacingError(err, 'Unable to load bookies stats')))
+      .finally(() => setBookiesLoading(false));
+  }, [activeTab]);
+
   if (loading && activeTab === 'fixture') {
     return <section className="card">Loading stats…</section>;
   }
@@ -194,7 +213,7 @@ export function ComparisonPage() {
     <section className="stack">
       <article className="card">
         <h2>Stats</h2>
-        <p className="kicker">Tournament review, podium picks, and fixture comparisons</p>
+        <p className="kicker">Tournament review, odds insights, podium picks, and fixture comparisons</p>
         <div className="picks-phase-tabs stats-page-tabs">
           <button
             type="button"
@@ -216,6 +235,13 @@ export function ComparisonPage() {
             onClick={() => setTab('review')}
           >
             Review
+          </button>
+          <button
+            type="button"
+            className={activeTab === 'bookies' ? 'active-tab' : undefined}
+            onClick={() => setTab('bookies')}
+          >
+            Bookies
           </button>
         </div>
       </article>
@@ -241,6 +267,18 @@ export function ComparisonPage() {
             </section>
           )}
           {reviewData && !reviewLoading && <ReviewPanel data={reviewData} />}
+        </>
+      )}
+
+      {activeTab === 'bookies' && (
+        <>
+          {bookiesLoading && <section className="card">Loading bookies stats…</section>}
+          {bookiesError && (
+            <section className="card">
+              <p className="warning">{bookiesError}</p>
+            </section>
+          )}
+          {bookiesData && !bookiesLoading && <BookiesPanel data={bookiesData} />}
         </>
       )}
 

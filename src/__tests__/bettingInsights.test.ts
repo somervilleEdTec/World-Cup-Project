@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { getMatches } from '../lib/matchResolver';
 import {
   buildBeatTheBookies,
-  buildTopStreaks,
-  mergeBettingReviewFacts
+  buildBettingFacts,
+  buildTopStreaks
 } from '../lib/bettingInsights';
 import { UserPicks } from '../lib/predictionStats';
 import { ActualResult } from '../types';
@@ -55,13 +55,8 @@ describe('bettingInsights', () => {
     expect(streaks[0].oneInN).toBeGreaterThan(1);
   });
 
-  it('mergeBettingReviewFacts swaps table facts for betting facts', () => {
-    const base = [
-      { id: 'tightest-race', icon: 'x', title: 'T', text: 'tight' },
-      { id: 'points-leader', icon: 'x', title: 'P', text: 'lead' }
-    ];
-    const merged = mergeBettingReviewFacts(
-      base,
+  it('buildBettingFacts returns betting highlights', () => {
+    const facts = buildBettingFacts(
       [
         {
           userId: 'u1',
@@ -85,8 +80,7 @@ describe('bettingInsights', () => {
         }
       ]
     );
-    expect(merged.some((f) => f.id === 'beat-the-bookies')).toBe(true);
-    expect(merged.some((f) => f.id === 'hot-streak')).toBe(true);
-    expect(merged.some((f) => f.id === 'tightest-race')).toBe(false);
+    expect(facts.some((f) => f.id === 'beat-the-bookies')).toBe(true);
+    expect(facts.some((f) => f.id === 'hot-streak')).toBe(true);
   });
 });

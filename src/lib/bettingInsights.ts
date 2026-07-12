@@ -223,17 +223,15 @@ export function buildTopStreaks(
     }));
 }
 
-export function mergeBettingReviewFacts(
-  facts: ReviewFact[],
+export function buildBettingFacts(
   beatTheBookies: BeatTheBookiesRow[],
   streaks: StreakHighlight[]
 ): ReviewFact[] {
-  const without = facts.filter((f) => f.id !== 'tightest-race' && f.id !== 'strongest-consensus');
-  const extras: ReviewFact[] = [];
+  const facts: ReviewFact[] = [];
 
   const topEdge = beatTheBookies[0];
   if (topEdge && topEdge.edgePp > 0) {
-    extras.push({
+    facts.push({
       id: 'beat-the-bookies',
       icon: '🎲',
       title: 'Beat the bookies',
@@ -245,7 +243,7 @@ export function mergeBettingReviewFacts(
 
   const topStreak = streaks[0];
   if (topStreak) {
-    extras.push({
+    facts.push({
       id: 'hot-streak',
       icon: '🔥',
       title: 'Hot streak',
@@ -255,5 +253,5 @@ export function mergeBettingReviewFacts(
     });
   }
 
-  return [...without, ...extras].slice(0, 10);
+  return facts;
 }

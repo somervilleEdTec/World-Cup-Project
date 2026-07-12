@@ -1,11 +1,6 @@
 import { getMatches } from '../../lib/matchResolver';
 import { computeGroupConsensus, computeMatchConsensus } from '../../lib/predictionStats';
 import {
-  buildBeatTheBookies,
-  buildTopStreaks,
-  mergeBettingReviewFacts
-} from '../../lib/bettingInsights';
-import {
   buildGroupPerformanceCards,
   buildPlayerPerformanceCards,
   computeReviewFacts
@@ -50,16 +45,7 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
     currentUserId
   });
   const groupCards = buildGroupPerformanceCards(groupConsensus, userPicks, results, matches);
-  const baseFacts = computeReviewFacts(userPicks, results, matches, groupConsensus);
-  const beatTheBookies = buildBeatTheBookies(userPicks, results, matches, {
-    revealNames,
-    currentUserId
-  });
-  const streaks = buildTopStreaks(userPicks, results, matches, {
-    revealNames,
-    currentUserId
-  });
-  const facts = mergeBettingReviewFacts(baseFacts, beatTheBookies, streaks);
+  const facts = computeReviewFacts(userPicks, results, matches, groupConsensus);
 
   const completedMatchCount = Object.keys(results).length;
   const message = groupPhaseLocked
@@ -71,11 +57,8 @@ export async function computeReviewStats(nowIso = new Date().toISOString(), curr
       groupPhaseLocked,
       revealNames,
       message,
-      completedMatchCount,
-      oddsSource: 'fifa-implied' as const
+      completedMatchCount
     },
-    beatTheBookies,
-    streaks,
     playerCards,
     groupCards,
     facts
