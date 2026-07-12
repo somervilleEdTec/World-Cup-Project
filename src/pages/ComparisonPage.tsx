@@ -4,14 +4,12 @@ import { teams } from '../data/tournament';
 import { TeamLabel } from '../components/TeamLabel';
 import { OverallPicksPanel } from '../components/stats/OverallPicksPanel';
 import { ReviewPanel } from '../components/stats/ReviewPanel';
-import { RoadToFinalPanel } from '../components/stats/RoadToFinalPanel';
 import {
   fetchComparisonFixtures,
   fetchMatchComparison,
   fetchNextMatchComparison,
   fetchOverallPicks,
   fetchReviewStats,
-  fetchRoadToFinal,
   userFacingError
 } from '../services/apiClient';
 import { formatFixtureScore } from '../components/FixtureScoreSummary';
@@ -26,11 +24,10 @@ import {
   MatchComparisonView,
   OverallPicksResponse,
   ReviewResponse,
-  RoadToFinalResponse,
   Stage
 } from '../types';
 
-type StatsTab = 'overall' | 'fixture' | 'review' | 'road';
+type StatsTab = 'overall' | 'fixture' | 'review';
 
 function formatPick(entry: MatchComparisonView['entries'][number], stage: string): string {
   if (entry.hidden) {
@@ -78,7 +75,6 @@ export function ComparisonPage() {
   const [data, setData] = useState<MatchComparisonView | null>(null);
   const [overallData, setOverallData] = useState<OverallPicksResponse | null>(null);
   const [reviewData, setReviewData] = useState<ReviewResponse | null>(null);
-  const [roadData, setRoadData] = useState<RoadToFinalResponse | null>(null);
   const [fixtures, setFixtures] = useState<
     Array<{
       id: string;
@@ -92,18 +88,15 @@ export function ComparisonPage() {
   const [error, setError] = useState<string | null>(null);
   const [overallError, setOverallError] = useState<string | null>(null);
   const [reviewError, setReviewError] = useState<string | null>(null);
-  const [roadError, setRoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [overallLoading, setOverallLoading] = useState(true);
   const [reviewLoading, setReviewLoading] = useState(true);
-  const [roadLoading, setRoadLoading] = useState(true);
 
   const selectedMatchId = searchParams.get('matchId') ?? '';
   const activeTab = (() => {
     const tab = searchParams.get('tab');
     if (tab === 'fixture') return 'fixture';
     if (tab === 'review') return 'review';
-    if (tab === 'road') return 'road';
     return 'overall';
   })() as StatsTab;
 
@@ -165,18 +158,6 @@ export function ComparisonPage() {
       .finally(() => setReviewLoading(false));
   }, [activeTab]);
 
-  useEffect(() => {
-    if (activeTab !== 'road') return;
-    setRoadLoading(true);
-    fetchRoadToFinal()
-      .then((response) => {
-        setRoadData(response);
-        setRoadError(null);
-      })
-      .catch((err) => setRoadError(userFacingError(err, 'Unable to load road to final')))
-      .finally(() => setRoadLoading(false));
-  }, [activeTab]);
-
   if (loading && activeTab === 'fixture') {
     return <section className="card">Loading stats…</section>;
   }
@@ -213,9 +194,7 @@ export function ComparisonPage() {
     <section className="stack">
       <article className="card">
         <h2>Stats</h2>
-        <p className="kicker">
-          Tournament review, podium picks, fixture comparisons, and road to the final
-        </p>
+        <p className="kicker">Tournament review, podium picks, and fixture comparisons</p>
         <div className="picks-phase-tabs stats-page-tabs">
           <button
             type="button"
@@ -237,13 +216,6 @@ export function ComparisonPage() {
             onClick={() => setTab('review')}
           >
             Review
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'road' ? 'active-tab' : undefined}
-            onClick={() => setTab('road')}
-          >
-            Road to the Final
           </button>
         </div>
       </article>
@@ -269,18 +241,6 @@ export function ComparisonPage() {
             </section>
           )}
           {reviewData && !reviewLoading && <ReviewPanel data={reviewData} />}
-        </>
-      )}
-
-      {activeTab === 'road' && (
-        <>
-          {roadLoading && <section className="card">Loading road to the final…</section>}
-          {roadError && (
-            <section className="card">
-              <p className="warning">{roadError}</p>
-            </section>
-          )}
-          {roadData && !roadLoading && <RoadToFinalPanel initialData={roadData} />}
         </>
       )}
 

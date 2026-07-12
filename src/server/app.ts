@@ -25,7 +25,6 @@ import {
 import { computeLeaderboard, getResultsMap } from './services/leaderboard';
 import { computeStatistics } from './services/statistics';
 import { computeReviewStats } from './services/review';
-import { computeRoadToFinalStats } from './services/roadToFinal';
 import { computeOverallPicks } from './services/overallPicks';
 import { getFootballDataToken } from '../lib/runtimeConfig';
 import { buildMappingDiagnostics } from './services/mappingDiagnostics';
@@ -383,30 +382,6 @@ export function createApp(): Express {
       return res
         .status(500)
         .json({ error: error instanceof Error ? error.message : 'Unable to load review stats' });
-    }
-  });
-
-  app.get('/api/statistics/road-to-final', async (req: Request, res: Response) => {
-    try {
-      let currentUserId: string | undefined;
-      const token = authToken(req);
-      if (token) {
-        try {
-          const user = await requireUser(token);
-          currentUserId = user.id;
-        } catch {
-          currentUserId = undefined;
-        }
-      }
-      const userIdParam = typeof req.query.userId === 'string' ? req.query.userId : undefined;
-      const selectedUserId = userIdParam ?? currentUserId;
-      return res.json(
-        await computeRoadToFinalStats(new Date().toISOString(), selectedUserId, currentUserId)
-      );
-    } catch (error) {
-      return res
-        .status(500)
-        .json({ error: error instanceof Error ? error.message : 'Unable to load road to final' });
     }
   });
 
