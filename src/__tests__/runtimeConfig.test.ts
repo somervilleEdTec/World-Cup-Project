@@ -3,6 +3,7 @@ import {
   getFootballDataToken,
   getResultsMode,
   isDebugLocalMode,
+  isSiteClosed,
   shouldSyncFootballData
 } from '../lib/runtimeConfig';
 
@@ -21,8 +22,18 @@ describe('runtimeConfig', () => {
     expect(getResultsMode()).toBe('none');
   });
 
+  it('treats SITE_CLOSED as no live sync', () => {
+    delete process.env.DEBUG_LOCAL;
+    process.env.SITE_CLOSED = '1';
+    process.env.RESULTS_MODE = 'live';
+    process.env.FOOTBALL_DATA_TOKEN = 'token';
+    expect(isSiteClosed()).toBe(true);
+    expect(shouldSyncFootballData()).toBe(false);
+  });
+
   it('allows live sync when not debug local and token set', () => {
     delete process.env.DEBUG_LOCAL;
+    delete process.env.SITE_CLOSED;
     process.env.RESULTS_MODE = 'live';
     process.env.FOOTBALL_DATA_TOKEN = 'token';
     expect(shouldSyncFootballData()).toBe(true);
@@ -36,6 +47,7 @@ describe('runtimeConfig', () => {
 
   it('falls back to FOOTBALL_API_KEY when FOOTBALL_DATA_TOKEN is unset', () => {
     delete process.env.DEBUG_LOCAL;
+    delete process.env.SITE_CLOSED;
     delete process.env.RESULTS_MODE;
     delete process.env.FOOTBALL_DATA_TOKEN;
     process.env.FOOTBALL_API_KEY = ' api-key ';

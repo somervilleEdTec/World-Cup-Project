@@ -4,6 +4,7 @@ import { runAutoLocks } from './services/predictions';
 import {
   getFootballDataToken,
   isDebugLocalMode,
+  isSiteClosed,
   shouldSyncFootballData
 } from '../lib/runtimeConfig';
 import { bootstrapFootballData } from './footballDataStartup';
@@ -15,6 +16,12 @@ const RESULTS_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 const FIXTURE_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function main() {
+  if (isSiteClosed()) {
+    // eslint-disable-next-line no-console
+    console.log('SITE_CLOSED=1 — jobs process exiting (disable worldcup-jobs while archived).');
+    process.exit(0);
+  }
+
   await initDatabase();
   await seedGroupMatchMappings();
 

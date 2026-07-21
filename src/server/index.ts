@@ -7,6 +7,7 @@ import { initDatabase, closeDatabase } from './database';
 import {
   getFootballDataToken,
   isDebugLocalMode,
+  isSiteClosed,
   shouldSyncFootballData
 } from '../lib/runtimeConfig';
 import { bootstrapFootballData, warnIfNonLiveResultsPresent } from './footballDataStartup';
@@ -39,7 +40,8 @@ async function main() {
   }
 
   const footballToken = getFootballDataToken();
-  if (process.env.NODE_ENV === 'production' && !isDebugLocalMode() && !footballToken) {
+  const siteClosed = isSiteClosed();
+  if (process.env.NODE_ENV === 'production' && !isDebugLocalMode() && !footballToken && !siteClosed) {
     // eslint-disable-next-line no-console
     console.error(
       'FOOTBALL_DATA_TOKEN (or FOOTBALL_API_KEY) is required in production for live results from football-data.org.'
@@ -47,23 +49,36 @@ async function main() {
     process.exit(1);
   }
 
+  if (siteClosed) {
+    // eslint-disable-next-line no-console
+    console.log('SITE_CLOSED=1 — serving closed page; prediction API disabled.');
+  }
+
   const app = createApp();
 
-  const distPath = path.resolve(__dirname, '../../dist');
-  app.use(
-    express.static(distPath, {
-      index: false,
-      setHeaders(res, filePath) {
-        if (filePath.endsWith('index.html')) {
-          res.setHeader('Cache-Control', 'no-store');
+  if (siteClosed) {
+    const closedPage = path.resolve(__dirname, '../../closed/index.html');
+    app.get(/^(?!\/api).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.sendFile(closedPage);
+    });
+  } else {
+    const distPath = path.resolve(__dirname, '../../dist');
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-store');
+          }
         }
-      }
-    })
-  );
-  app.get(/^(?!\/api).*/, (_req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
+      })
+    );
+    app.get(/^(?!\/api).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
 
   const port = Number(process.env.PORT ?? 8787);
   const host = process.env.HOST ?? '0.0.0.0';
@@ -74,7 +89,7 @@ async function main() {
 
   if (shouldSyncFootballData() && footballToken) {
     void runFootballBootstrapInBackground(footballToken);
-  } else if (!isDebugLocalMode()) {
+  } else if (!isDebugLocalMode() && !siteClosed) {
     // eslint-disable-next-line no-console
     console.warn(
       'No live results sync — set FOOTBALL_DATA_TOKEN or FOOTBALL_API_KEY for production, or DEBUG_LOCAL=1 + seed:debug for local testing.'

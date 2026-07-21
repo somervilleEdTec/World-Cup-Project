@@ -1,8 +1,9 @@
-# Production environment — World Cup Boys (live)
+# Production environment — World Cup Boys (archived)
 
-**Last updated:** 2026-06-12  
-**Status:** **Live and operational** — https://worldcup.dosums.uk (health `ok:true`, commit matches `main`).  
-**Automated deploy:** **Active** — push to **`main`** → GitHub Actions + VM pull timer (`worldcup-deploy.timer`, every 3 min). See [DEPLOY_CONTROL_PLANE.md](./DEPLOY_CONTROL_PLANE.md).
+**Last updated:** 2026-07-21  
+**Status:** **Archived after WC2026** — https://worldcup.dosums.uk serves the closed page when `SITE_CLOSED=1`. Predictions preserved via `db:archive`.  
+**Automated deploy:** **Disable after archive** — see [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md). Do not leave the prediction app auto-deploying while closed.  
+**Euro 2028:** revival checklist and offline runbook — [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md).
 
 ---
 
@@ -10,12 +11,12 @@
 
 | Component | Status |
 |-----------|--------|
-| Public site | **https://worldcup.dosums.uk** |
+| Public site | **https://worldcup.dosums.uk** — closed page (`SITE_CLOSED=1`) |
 | Oracle VM | `ubuntu@84.8.146.237` (`worldcup-boys`) |
 | App on server | `/home/ubuntu/World-Cup-Project` on branch **`main`** |
 | GitHub Actions secrets | `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY` configured |
-| Auto-deploy | Push to **`main`** → CI + VM pull timer → `deploy-production.sh` |
-| Pull timer | `worldcup-deploy.timer` — enabled 2026-06-05 |
+| Auto-deploy | **Disable** after archive (workflow + `worldcup-deploy.timer`) |
+| Jobs | **`worldcup-jobs` disabled** while closed |
 | **`Debug` branch** | Local PC only — **never** updates production |
 
 **Day-to-day release:** merge to `main`, `git push origin main` — live site updates after a green Actions run. **Full pipeline:** [DEPLOY_CONTROL_PLANE.md](./DEPLOY_CONTROL_PLANE.md) (no SSH required for normal deploys).
@@ -57,6 +58,8 @@ VITE_API_BASE_URL=https://worldcup.dosums.uk
 ADMIN_USERNAME=AdminTomsom
 ADMIN_PASSWORD=<strong organiser password>
 PORT=8787
+# After archive — serve closed page; skip football-data requirement for closed mode:
+# SITE_CLOSED=1
 ```
 
 - Do **not** set `ALLOW_KO_SEED=1` on production.
@@ -279,8 +282,23 @@ Group-stage and knockout static kickoffs in code use the official FIFA UTC sched
 
 ---
 
+## Site closed (`SITE_CLOSED=1`)
+
+After the final archive merge, set on the VM `.env`:
+
+```env
+SITE_CLOSED=1
+```
+
+Restart `worldcup`, disable `worldcup-jobs` and the deploy timer. Full steps: [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md).
+
+While closed, Express serves `closed/index.html` for all non-health routes; `/api/health` reports `siteClosed: true`. Football-data sync is skipped.
+
+---
+
 ## Related
 
+- [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md) — archive offline runbook + Euro revival  
 - [BRANCHING.md](./BRANCHING.md) — `main` vs `Debug`  
 - [GO_LIVE.md](./GO_LIVE.md) — smoke tests before inviting friends  
-- [README.md](./README.md) — full documentation index
+- [README.md](../README.md) — project README

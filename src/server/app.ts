@@ -38,6 +38,7 @@ import {
 } from './services/comparison';
 import { getDb } from './database';
 import { PLAYER_PASSWORD_MAX_LENGTH } from './services/auth';
+import { isSiteClosed } from '../lib/runtimeConfig';
 
 function configureCors(app: Express): void {
   const origin = process.env.CORS_ORIGIN?.trim() || process.env.VITE_API_BASE_URL?.trim();
@@ -103,9 +104,17 @@ export function createApp(): Express {
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      commit: process.env.DEPLOY_COMMIT?.trim() || undefined
+      commit: process.env.DEPLOY_COMMIT?.trim() || undefined,
+      siteClosed: isSiteClosed() || undefined
     });
   });
+
+  if (isSiteClosed()) {
+    app.use('/api', (_req, res) => {
+      res.status(503).json({ error: 'SITE_CLOSED', siteClosed: true });
+    });
+    return app;
+  }
 
   app.post('/api/auth/login', async (req: Request, res: Response) => {
     try {

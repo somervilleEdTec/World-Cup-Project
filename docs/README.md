@@ -1,17 +1,20 @@
 # Documentation index
 
+**Status: Archived after WC2026** — see [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md) for offline runbook and Euro revival.
+
 **Repository:** https://github.com/somervilleEdTec/World-Cup-Project  
-**Branches:** **`main`** (live) · **`Debug`** (local only) — [BRANCHING.md](./BRANCHING.md)  
+**Branches:** **`main`** (production / closed site) · **`Debug`** (local only) — [BRANCHING.md](./BRANCHING.md)  
 **Cloud Agents:** use **`Debug` only** — never `cursor/*` branches ([BRANCHING.md](./BRANCHING.md) § Cursor Cloud Agents)
 
 ---
 
 ## By branch
 
-### `main` — production
+### `main` — production (archived / closed)
 
 | Doc | Description |
 |-----|-------------|
+| [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md) | **Start here for archive** — offline runbook, data preserve, Euro 2028 checklist |
 | [BRANCHING.md](./BRANCHING.md) | Merge Debug → main; what deploys live |
 | [DEPLOY_CONTROL_PLANE.md](./DEPLOY_CONTROL_PLANE.md) | **Automated deploy** — merge to `main`, CI, VM pull timer, verify health |
 | [OUTAGE_RECOVERY.md](./OUTAGE_RECOVERY.md) | **Site down / 530 / 1033** — tunnel triage and fast restore |
@@ -42,8 +45,9 @@
 
 | Doc | Description |
 |-----|-------------|
-| [FINAL_PLAN.md](./FINAL_PLAN.md) | Locked competition rules (owner approval to change) |
+| [FINAL_PLAN.md](./FINAL_PLAN.md) | WC2026-locked competition rules (historical; owner approval to change) |
 | [COMPLIANCE.md](./COMPLIANCE.md) | Implementation vs FINAL_PLAN checklist |
+| [EURO_2028_TRANSITION.md](./EURO_2028_TRANSITION.md) | Euro 2028 revival roadmap and closed-site ops |
 
 ---
 

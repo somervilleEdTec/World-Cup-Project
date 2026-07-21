@@ -1,11 +1,13 @@
 # World Cup Boys
 
+**Status: Archived after FIFA World Cup 2026.** Predictions are preserved; the public site serves a closed page. Revival target: **Euro 2028** — see **[docs/EURO_2028_TRANSITION.md](docs/EURO_2028_TRANSITION.md)**.
+
 **World Cup Predictions** — friends-and-family predictions for FIFA World Cup 2026.
 
-**Live site:** https://worldcup.dosums.uk (automated deploy from **`main`**)  
-**Repository:** https://github.com/somervilleEdTec/World-Cup-Project
+**Site:** https://worldcup.dosums.uk — closed (`SITE_CLOSED=1`); auto-deploy of the prediction app is **disabled** after archive  
+**Repository:** https://github.com/somervilleEdTec/World-Cup-Project (keep writable until Euro prep is parked; optional GitHub Archive later)
 
-**Stats page:** `/comparison` — **Crowd Predictions** (six cards: personal stat + pinned ladder swing + crowd mix) and **By Fixture** (head-to-head player predictions).
+**Stats page (historical):** `/comparison` — Crowd Predictions and By Fixture (unreachable while closed).
 
 ---
 
@@ -86,10 +88,11 @@ Copy `.env.example` to `.env`.
 
 | Doc | Audience |
 |-----|----------|
+| [docs/EURO_2028_TRANSITION.md](docs/EURO_2028_TRANSITION.md) | **Archive / Euro 2028** — offline runbook + revival checklist |
 | [docs/BRANCHING.md](docs/BRANCHING.md) | **`main`** / **`Debug`** workflow |
 | [docs/HANDOVER.md](docs/HANDOVER.md) | Architecture and API |
 | [docs/PRODUCTION.md](docs/PRODUCTION.md) | Live server and deploy |
-| [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md) | Competition rules |
+| [docs/FINAL_PLAN.md](docs/FINAL_PLAN.md) | Competition rules (WC2026 historical) |
 | [docs/AGENT_PROMPT.md](docs/AGENT_PROMPT.md) | Agent session prompt |
 
 ---

@@ -10,6 +10,11 @@ export function isDebugLocalMode(): boolean {
   return envFlag('DEBUG_LOCAL');
 }
 
+/** Archived / closed site — serve goodbye page; no prediction API or live sync. */
+export function isSiteClosed(): boolean {
+  return envFlag('SITE_CLOSED');
+}
+
 /** football-data.org API token — FOOTBALL_DATA_TOKEN preferred, FOOTBALL_API_KEY as alias. */
 export function getFootballDataToken(): string | undefined {
   const token = process.env.FOOTBALL_DATA_TOKEN?.trim() || process.env.FOOTBALL_API_KEY?.trim();
@@ -32,7 +37,7 @@ export function getResultsMode(): ResultsMode {
 
 /** Whether server/jobs may call football-data.org. */
 export function shouldSyncFootballData(): boolean {
-  if (isDebugLocalMode()) {
+  if (isDebugLocalMode() || isSiteClosed()) {
     return false;
   }
   return getResultsMode() === 'live' && Boolean(getFootballDataToken());
